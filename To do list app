@@ -1,0 +1,57 @@
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#define TITLE_LEN 100
+#define FNAME "todo.txt"
+
+typedef enum { PENDING = 0, DONE = 1 } Status;
+
+typedef struct Task {
+    int id;
+    char title[TITLE_LEN];
+    int priority;      // lower number = higher priority (1 is highest)
+    Status status;
+    struct Task *next;
+} Task;
+
+/* Head of the linked list */
+Task *head = NULL;
+int next_id = 1;
+
+/* Utility: create a new task node */
+Task *create_task(const char *title, int priority) {
+    Task *t = (Task *)malloc(sizeof(Task));
+    if (!t) {
+        perror("malloc");
+        exit(EXIT_FAILURE);
+    }
+    t->id = next_id++;
+    strncpy(t->title, title, TITLE_LEN-1);
+    t->title[TITLE_LEN-1] = '\0';
+    t->priority = priority;
+    t->status = PENDING;
+    t->next = NULL;
+    return t;
+}
+
+/* Insert at end */
+void add_task(const char *title, int priority) {
+    Task *t = create_task(title, priority);
+    if (!head) {
+        head = t;
+    } else {
+        Task *p = head;
+        while (p->next) p = p->next;
+        p->next = t;
+    }
+    printf("Task added with ID %d\n", t->id);
+}
+
+/* Find previous node for deletion convenience */
+Task *find_task_by_id(int id) {
+    Task *p = head;
+    while (p) {
+        if (p->id == id) return p;
+        p = p->next;
